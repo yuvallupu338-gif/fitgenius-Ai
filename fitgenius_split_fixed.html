@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FitGenius AI - Pro Split System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap');
+        :root{--bg-color:#050505;--card-bg:rgba(25,25,25,0.6);--neon:#00ffcc;--neon-glow:rgba(0,255,204,0.3);--gold:#ffcc00;--text-main:#ffffff;--text-muted:#888888;--border:rgba(255,255,255,0.1);--sport:#ff3366;--whatsapp:#25D366;--rest:#a855f7;--split:#0096ff;}
+        *{box-sizing:border-box;margin:0;padding:0;font-family:'Assistant',sans-serif;-webkit-tap-highlight-color:transparent;}
+        body{background-color:var(--bg-color);color:var(--text-main);min-height:100vh;overflow-x:hidden;}
+        .hidden{display:none!important;}
+        .container{max-width:500px;margin:0 auto;padding:20px;min-height:100vh;display:flex;flex-direction:column;}
+        .card{background:var(--card-bg);border:1px solid var(--border);border-radius:24px;padding:25px;margin-bottom:20px;backdrop-filter:blur(15px);box-shadow:0 10px 30px rgba(0,0,0,0.5);animation:slideIn 0.4s ease-out;}
+        @keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        input,select{width:100%;padding:15px;margin-bottom:15px;border-radius:12px;border:1px solid #333;background:#111;color:white;font-size:16px;}
+        .btn{width:100%;padding:18px;border-radius:16px;border:none;font-weight:800;font-size:1.2rem;cursor:pointer;transition:0.2s;margin-bottom:10px;display:block;text-align:center;}
+        .btn:active{transform:scale(0.96);}
+        .btn-neon{background:var(--neon);color:#000;box-shadow:0 0 15px var(--neon-glow);}
+        .btn-gold{background:var(--gold);color:#000;}
+        .btn-outline{background:transparent;border:2px solid var(--border);color:var(--text-main);}
+        .btn-whatsapp{background:var(--whatsapp);color:#fff;}
+        .btn-disabled{background:#333;color:#666;cursor:not-allowed;border:none;}
+        .btn-disabled:active{transform:none;}
+        .days-grid{display:flex;justify-content:space-between;margin-bottom:20px;direction:rtl;}
+        .day-btn{width:40px;height:40px;border-radius:50%;border:2px solid #333;display:flex;align-items:center;justify-content:center;font-weight:bold;cursor:pointer;transition:0.3s;background:#111;color:var(--text-muted);}
+        .day-btn.active{border-color:var(--neon);background:rgba(0,255,204,0.1);color:var(--neon);}
+        .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+        .stat-box{background:#111;padding:15px;border-radius:15px;text-align:center;border:1px solid #333;}
+        .stat-val{display:block;font-size:24px;font-weight:800;color:var(--neon);}
+        .progress-container{width:100%;height:6px;background:#222;border-radius:10px;overflow:hidden;margin-bottom:20px;}
+        .progress-bar{height:100%;background:var(--neon);width:0%;transition:width 0.5s ease;box-shadow:0 0 10px var(--neon);}
+        .target-muscle{color:var(--neon);font-size:0.9rem;font-weight:600;text-transform:uppercase;margin-bottom:5px;display:block;}
+        .sport-badge{color:var(--sport);font-size:0.9rem;font-weight:800;text-transform:uppercase;margin-bottom:5px;display:block;}
+        .exercise-name{font-size:2rem;font-weight:800;margin-bottom:5px;}
+        .exercise-reps{font-size:1.2rem;color:var(--text-muted);margin-bottom:20px;}
+        .exercise-desc{background:#111;padding:15px;border-radius:12px;font-size:1rem;color:#ccc;margin-bottom:20px;border-right:3px solid var(--sport);}
+        .sets-indicator{display:flex;justify-content:center;gap:10px;margin-bottom:30px;}
+        .set-dot{width:40px;height:40px;border-radius:50%;border:2px solid #444;display:flex;align-items:center;justify-content:center;font-weight:bold;transition:0.3s;}
+        .set-dot.active{border-color:var(--neon);color:var(--neon);transform:scale(1.1);box-shadow:0 0 10px var(--neon-glow);}
+        .set-dot.done{background:var(--neon);border-color:var(--neon);color:#000;}
+        .timer-mode{background:transparent!important;border:2px solid var(--neon)!important;color:var(--neon)!important;font-size:2rem!important;}
+        .split-badge{display:inline-block;padding:5px 10px;border-radius:8px;font-size:0.85rem;font-weight:bold;margin-bottom:10px;background:rgba(0,150,255,0.2);color:var(--split);border:1px solid var(--split);}
+    </style>
+</head>
+<body>
+    <div id="screen-setup" class="container">
+        <div style="text-align:center;margin:30px 0;">
+            <h1 style="color:var(--neon);font-size:3rem;">FitGenius AI</h1>
+            <p style="color:var(--text-muted);">בניית הפרופיל האישי שלך</p>
+        </div>
+        <div class="card">
+            <input type="text" id="setup-name" placeholder="שם או כינוי">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <input type="number" id="setup-age" placeholder="גיל">
+                <input type="number" id="setup-weight" placeholder="משקל (ק&quot;ג)">
+            </div>
+            <input type="number" id="setup-height" placeholder="גובה (ס&quot;מ)">
+            <label style="color:var(--text-muted);font-size:0.9rem;display:block;margin-bottom:5px;">מטרה מרכזית:</label>
+            <select id="setup-goal">
+                <option value="mass">מסה ובניית שריר 💪</option>
+                <option value="cut_men">חיטוב גברים ⚡</option>
+                <option value="cut_women">חיטוב נשים ⏳</option>
+            </select>
+            <label style="color:var(--text-muted);font-size:0.9rem;display:block;margin-bottom:5px;">ימי אימון בשבוע:</label>
+            <div class="days-grid" id="setup-days">
+                <div class="day-btn" onclick="this.classList.toggle('active')" data-day="0">א</div>
+                <div class="day-btn" onclick="this.classList.toggle('active')" data-day="1">ב</div>
+                <div class="day-btn" onclick="this.classList.toggle('active')" data-day="2">ג</div>
+                <div class="day-btn" onclick="this.classList.toggle('active')" data-day="3">ד</div>
+                <div class="day-btn" onclick="this.classList.toggle('active')" data-day="4">ה</div>
+                <div class="day-btn" onclick="this.classList.toggle('active')" data-day="5">ו</div>
+                <div class="day-btn" onclick="this.classList.toggle('active')" data-day="6">ש</div>
+            </div>
+            <label style="color:var(--text-muted);font-size:0.9rem;display:block;margin-bottom:5px;">העדפת ספורט:</label>
+            <select id="setup-sport">
+                <option value="none">ללא ספורט</option>
+                <option value="tennis">טניס 🎾</option>
+                <option value="soccer">כדורגל ⚽</option>
+                <option value="basketball">כדורסל 🏀</option>
+                <option value="volleyball">כדורעף 🏐</option>
+                <option value="waterpolo">כדור מים 🤽</option>
+                <option value="frisbee">פריזבי 🥏</option>
+            </select>
+            <label style="color:var(--text-muted);font-size:0.9rem;display:block;margin-bottom:5px;">ציוד זמין:</label>
+            <select id="setup-equip">
+                <option value="gym">חדר כושר מלא</option>
+                <option value="home">משקולות ביתיות</option>
+                <option value="body">משקל גוף בלבד</option>
+            </select>
+            <button class="btn btn-neon" style="margin-top:15px;" onclick="window.app.finishSetup()">חשב נתונים והיכנס</button>
+        </div>
+    </div>
+
+    <div id="screen-dash" class="container hidden">
+        <div style="margin:20px 0;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <h2 style="font-size:2rem;">היי <span id="dash-name" style="color:var(--neon);"></span>! 👋</h2>
+                <span id="dash-date" style="color:var(--text-muted);font-size:0.9rem;"></span>
+            </div>
+            <p style="color:var(--text-muted);">לוח הבקרה האישי שלך</p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-box"><span style="color:var(--text-muted);font-size:0.9rem;">BMI</span><span class="stat-val" id="dash-bmi">--</span></div>
+            <div class="stat-box"><span style="color:var(--text-muted);font-size:0.9rem;">קלוריות מטרה</span><span class="stat-val" id="dash-cals" style="color:var(--gold);">--</span></div>
+        </div>
+        <div class="card" id="dash-workout-card" style="text-align:center;border-color:var(--neon);">
+            <div id="dash-split-badge" class="split-badge hidden"></div>
+            <h3 id="dash-workout-title" style="margin-bottom:15px;">אימון יומי מוכן</h3>
+            <p id="dash-workout-msg" style="color:var(--text-muted);margin-bottom:20px;white-space:pre-line;">האימון הותאם למטרה ולציוד שלך.</p>
+            <button class="btn btn-neon" id="dash-start-btn" onclick="window.app.startWorkoutCheck()">התחל אימון עכשיו 🚀</button>
+        </div>
+        <button class="btn btn-gold" onclick="window.app.nav('screen-dash','screen-vip')">🔒 כניסה לאזור תזונת VIP</button>
+        <button class="btn btn-outline" style="margin-top:20px;" onclick="window.app.reset()">התנתק ואיפוס נתונים</button>
+    </div>
+
+    <div id="screen-player" class="container hidden" style="justify-content:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 id="player-title">אימון כוח</h3>
+            <span id="player-progress-text" style="color:var(--neon);font-weight:bold;">1/X</span>
+        </div>
+        <div class="progress-container"><div class="progress-bar" id="player-progress-bar"></div></div>
+        <div class="card" id="player-active-card" style="text-align:center;padding:40px 20px;">
+            <span class="target-muscle" id="player-target">--</span>
+            <h2 class="exercise-name" id="player-name">--</h2>
+            <div class="exercise-reps" id="player-reps">--</div>
+            <div id="player-desc" class="exercise-desc hidden"></div>
+            <div class="sets-indicator" id="player-sets-container"></div>
+            <button class="btn btn-neon" id="player-main-btn" onclick="window.player.handleAction()">סיימתי סט! 🏋️</button>
+            <button class="btn btn-outline" id="player-skip-btn" onclick="window.player.skipRest()" style="display:none;margin-top:10px;padding:12px;">דלג על המנוחה</button>
+        </div>
+        <div class="card hidden" id="player-finish-card" style="text-align:center;padding:40px 20px;">
+            <div style="font-size:4rem;margin-bottom:20px;">🏆</div>
+            <h1 style="margin-bottom:10px;">אימון הושלם!</h1>
+            <p style="color:var(--text-muted);margin-bottom:30px;">העבודה הקשה משתלמת. נתראה באימון הבא.</p>
+            <button class="btn btn-neon" onclick="window.app.nav('screen-player','screen-dash')">חזור ללוח הבקרה</button>
+        </div>
+    </div>
+
+    <div id="screen-vip" class="container hidden">
+        <h2 style="color:var(--gold);margin:20px 0;text-align:center;">תזונת VIP 👑</h2>
+        <div class="card">
+            <div id="vip-locked-view" style="text-align:center;">
+                <div style="font-size:3.5rem;margin-bottom:10px;">🔒</div>
+                <h3 style="margin-bottom:10px;">אזור סגור למנויים בלבד</h3>
+                <input type="text" id="vip-code-input" placeholder="הכנס קוד VIP כאן" style="text-align:center;font-weight:bold;font-size:1.2rem;letter-spacing:2px;border-color:var(--gold);">
+                <button class="btn btn-gold" onclick="window.app.checkVipCode()">פתח אזור VIP</button>
+                <button class="btn btn-whatsapp" style="margin-top:15px;" onclick="window.app.sendWhatsapp()">שלח הודעה ללופו לקבלת קוד 💬</button>
+            </div>
+            <div id="vip-unlocked-view" class="hidden">
+                <div style="text-align:center;margin-bottom:20px;"><div style="font-size:2rem;">🔓</div><h3 style="color:var(--gold);">האזור נפתח בהצלחה!</h3></div>
+                <p style="margin-bottom:15px;color:var(--text-muted);">יעד קלורי: <strong id="vip-cals-target" style="color:var(--neon);">--</strong> ביום.</p>
+                <label style="color:var(--text-muted);font-size:0.9rem;display:block;margin-bottom:5px;">אלרגיות או מאכלים שאתה שונא:</label>
+                <input type="text" id="vip-allergies" placeholder="למשל: רגיש ללקטוז...">
+                <button class="btn btn-gold" onclick="window.app.generateMenu()">ייצר תפריט יומי</button>
+                <div id="vip-menu-result" class="hidden" style="margin-top:20px;text-align:right;">
+                    <div id="vip-filter-msg" style="font-size:0.85rem;color:var(--gold);margin-bottom:10px;"></div>
+                    <div style="background:#111;padding:15px;border-radius:10px;margin-bottom:10px;border-right:3px solid var(--gold);"><strong style="color:var(--gold);">בוקר:</strong> <span id="meal-1"></span></div>
+                    <div style="background:#111;padding:15px;border-radius:10px;margin-bottom:10px;border-right:3px solid var(--gold);"><strong style="color:var(--gold);">צהריים:</strong> <span id="meal-2"></span></div>
+                    <div style="background:#111;padding:15px;border-radius:10px;margin-bottom:10px;border-right:3px solid var(--gold);"><strong style="color:var(--gold);">ערב:</strong> <span id="meal-3"></span></div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-outline" onclick="window.app.nav('screen-vip','screen-dash')">חזור ללוח הבקרה</button>
+    </div>
+
+<script>
+    const workoutDB={gym:{full:[{name:"לחיצת חזה במוט",target:"חזה וכתפיים",sets:3,reps:"8-10 חזרות",rest:60},{name:"מתח / משיכת פולי",target:"גב",sets:3,reps:"10-12 חזרות",rest:60},{name:"סקוואט חופשי",target:"רגליים",sets:3,reps:"10 חזרות",rest:90}],upper:[{name:"לחיצת חזה במוט",target:"חזה",sets:4,reps:"8 חזרות",rest:90},{name:"חתירה במוט",target:"גב",sets:3,reps:"10 חזרות",rest:60},{name:"לחיצת כתפיים ישיבה",target:"כתפיים",sets:3,reps:"12 חזרות",rest:60}],lower:[{name:"סקוואט",target:"רגליים",sets:4,reps:"8-10 חזרות",rest:90},{name:"לחיצת רגליים במכונה",target:"רגליים",sets:3,reps:"12 חזרות",rest:60},{name:"כפיפת ברכיים",target:"יריכיים אחוריות",sets:3,reps:"12 חזרות",rest:60}]},home:{full:[{name:"שכיבות סמיכה",target:"חזה",sets:3,reps:"12 חזרות",rest:60},{name:"חתירה יד-יד דאמבל",target:"גב",sets:3,reps:"12 חזרות",rest:60},{name:"גובלט סקוואט דאמבל",target:"רגליים",sets:3,reps:"15 חזרות",rest:60}],upper:[{name:"לחיצת חזה רצפה דאמבלים",target:"חזה",sets:4,reps:"10 חזרות",rest:60},{name:"חתירה בהטיית גו",target:"גב",sets:3,reps:"12 חזרות",rest:60},{name:"לחיצת ארנולד",target:"כתפיים",sets:3,reps:"12 חזרות",rest:60}],lower:[{name:"גובלט סקוואט",target:"רגליים",sets:4,reps:"12 חזרות",rest:60},{name:"לאנג'ים בהליכה",target:"רגליים",sets:3,reps:"10 כל רגל",rest:60},{name:"דדליפט רומני דאמבלים",target:"יריכיים אחוריות",sets:3,reps:"12 חזרות",rest:60}]},body:{full:[{name:"שכיבות סמיכה",target:"חזה",sets:3,reps:"מקסימום",rest:60},{name:"סקוואט קפיצה",target:"רגליים",sets:3,reps:"20 חזרות",rest:60},{name:"פלאנק סטטי",target:"בטן",sets:3,reps:"60 שניות",rest:45}],upper:[{name:"שכיבות סמיכה רחב",target:"חזה",sets:4,reps:"מקסימום",rest:60},{name:"פייק (Pike) Push Up",target:"כתפיים",sets:3,reps:"10-15 חזרות",rest:60},{name:"מקבילים על כיסא",target:"יד אחורית",sets:3,reps:"15 חזרות",rest:60}],lower:[{name:"סקוואט משקל גוף",target:"רגליים",sets:4,reps:"20 חזרות",rest:60},{name:"לאנג' קפיצה מחליף",target:"רגליים מתפרץ",sets:3,reps:"16 חזרות",rest:60},{name:"הרמת אגן (Glute Bridge)",target:"ישבן",sets:3,reps:"15 חזרות",rest:45}]}};
+    const sportDB={tennis:{name:"חיזוק: טניס",target:"זריזות",sets:1,reps:"10 דקות",desc:"ספרינטים קצרים לצדדים, צעדי רדיפה מהירים.",rest:0,isSport:true},soccer:{name:"חיזוק: כדורגל",target:"סיבולת",sets:1,reps:"10 דקות",desc:"15 שניות ספרינט, 15 שניות הליכה לסירוגין.",rest:0,isSport:true},basketball:{name:"חיזוק: כדורסל",target:"ניתור",sets:1,reps:"10 דקות",desc:"קפיצות סקוואט מתפרצות גבוה ככל האפשר.",rest:0,isSport:true},volleyball:{name:"חיזוק: כדורעף",target:"פלאיומטרי",sets:1,reps:"10 דקות",desc:"קפיצות למרחק וקפיצות במקום במקסימום גובה.",rest:0,isSport:true},waterpolo:{name:"חיזוק: כדור מים",target:"כתפיים/ליבה",sets:1,reps:"10 דקות",desc:"שכיבות סמיכה אקספלוסיביות ופלאנק ארוך.",rest:0,isSport:true},frisbee:{name:"חיזוק: פריזבי",target:"ספרינט",sets:1,reps:"10 דקות",desc:"ריצות קצרות עם שינויי כיוון חדים (Cuts).",rest:0,isSport:true}};
+    const foodDB={proteins:["חביתה","חזה עוף","טונה","קוטג"],carbs:["לחם מלא","אורז","בטטה","שיבולת שועל"],fats:["אבוקדו","שקדים","שמן זית"]};
+
+    const app={
+        userData:{},
+        nav:function(from,to){document.getElementById(from).classList.add('hidden');document.getElementById(to).classList.remove('hidden');window.scrollTo(0,0);},
+        setDate:function(){document.getElementById('dash-date').innerText=new Date().toLocaleDateString('he-IL',{weekday:'long',year:'numeric',month:'numeric',day:'numeric'});},
+        finishSetup:function(){
+            const name=document.getElementById('setup-name').value||'אורח';
+            const age=document.getElementById('setup-age').value;
+            const weight=document.getElementById('setup-weight').value;
+            const height=document.getElementById('setup-height').value;
+            const goal=document.getElementById('setup-goal').value;
+            const equip=document.getElementById('setup-equip').value;
+            const sport=document.getElementById('setup-sport').value;
+            let selectedDays=Array.from(document.querySelectorAll('#setup-days .day-btn.active')).map(b=>parseInt(b.getAttribute('data-day')));
+            selectedDays.sort((a,b)=>a-b);
+            if(!weight||!height||!age)return alert("חובה למלא נתונים!");
+            if(selectedDays.length===0)return alert("נא לבחור לפחות יום אימון אחד!");
+            const bmi=(weight/Math.pow(height/100,2)).toFixed(1);
+            let bmr=Math.round((10*weight)+(6.25*height)-(5*age)+5);
+            let tdee=Math.round(bmr*1.55);
+            let targetCals=(goal==='cut_men'||goal==='cut_women')?tdee-300:tdee+300;
+            this.userData={name,equip,sport,days:selectedDays,bmi,targetCals};
+            this.setDate();
+            document.getElementById('dash-name').innerText=name;
+            document.getElementById('dash-bmi').innerText=bmi;
+            document.getElementById('dash-cals').innerText=targetCals;
+            document.getElementById('vip-cals-target').innerText=targetCals;
+            this.checkWorkoutDay();
+            this.nav('screen-setup','screen-dash');
+        },
+        checkWorkoutDay:function(){
+            const today=new Date().getDay();
+            const dayIndex=this.userData.days.indexOf(today);
+            const n=this.userData.days.length;
+            const card=document.getElementById('dash-workout-card');
+            const title=document.getElementById('dash-workout-title');
+            const msg=document.getElementById('dash-workout-msg');
+            const btn=document.getElementById('dash-start-btn');
+            const badge=document.getElementById('dash-split-badge');
+            if(dayIndex!==-1){
+                let workoutType='full',workoutLabel='';
+                if(n===1){workoutType='full';workoutLabel='גוף מלא (Full Body)';}
+                else if(n%2===0){workoutType=dayIndex%2===0?'upper':'lower';workoutLabel=workoutType==='upper'?'אימון A: פלג עליון':'אימון B: פלג תחתון';}
+                else{const cycle=['upper','lower','upper'];workoutType=cycle[dayIndex%3];workoutLabel=workoutType==='upper'?'אימון A: פלג עליון':'אימון B: פלג תחתון';}
+                this.userData.todayWorkoutType=workoutType;
+                card.style.borderColor='var(--neon)';title.innerText='האימון היומי שלך מוכן';title.style.color='var(--text-main)';
+                badge.innerText=workoutLabel;badge.classList.remove('hidden');
+                msg.innerText='המערכת התאימה את האימון לכמות של '+n+' ימים בשבוע.'+(this.userData.sport!=='none'?' + כולל חיזוק ספורט בסוף.':'');
+                btn.innerText='התחל אימון עכשיו 🚀';btn.className='btn btn-neon';btn.disabled=false;
+            } else {
+                card.style.borderColor='var(--rest)';title.innerText='יום מנוחה 🧘';title.style.color='var(--rest)';
+                badge.classList.add('hidden');
+                msg.innerText='השריר נבנה במנוחה. המערכת נועלת אימונים בימי התאוששות.';
+                btn.innerText='אימון חסום ביום מנוחה 🔒';btn.className='btn btn-disabled';btn.disabled=true;
+            }
+        },
+        startWorkoutCheck:function(){if(this.userData.days.includes(new Date().getDay())){this.nav('screen-dash','screen-player');player.init();}},
+        checkVipCode:function(){if(document.getElementById('vip-code-input').value.trim().toUpperCase()==='LUPU2026'){document.getElementById('vip-locked-view').classList.add('hidden');document.getElementById('vip-unlocked-view').classList.remove('hidden');}else alert('קוד שגוי!');},
+        sendWhatsapp:function(){window.open('https://wa.me/972509344225?text='+encodeURIComponent('היי לופו, אשמח לקבל קוד גישה ל-VIP!'),'_blank');},
+        generateMenu:function(){
+            const allergies=document.getElementById('vip-allergies').value.trim();
+            const fm=document.getElementById('vip-filter-msg');
+            fm.innerText=allergies?'* ללא: '+allergies:'';
+            const r=(arr)=>arr[Math.floor(Math.random()*arr.length)];
+            document.getElementById('meal-1').innerText=r(foodDB.proteins)+' + '+r(foodDB.carbs);
+            document.getElementById('meal-2').innerText=r(foodDB.proteins)+' + '+r(foodDB.carbs)+' + '+r(foodDB.fats);
+            document.getElementById('meal-3').innerText=r(foodDB.proteins)+' + סלט ענק';
+            document.getElementById('vip-menu-result').classList.remove('hidden');
+        },
+        reset:function(){location.reload();}
+    };
+
+    const player={
+        playlist:[],exIndex:0,setIndex:0,isResting:false,timer:null,
+        init:function(){
+            const type=app.userData.todayWorkoutType||'full';
+            this.playlist=[...workoutDB[app.userData.equip][type]];
+            if(app.userData.sport!=='none')this.playlist.push(sportDB[app.userData.sport]);
+            document.getElementById('player-title').innerText=type==='upper'?'אימון פלג עליון':type==='lower'?'אימון רגליים':'אימון גוף מלא';
+            this.exIndex=0;this.setIndex=0;this.isResting=false;
+            document.getElementById('player-active-card').classList.remove('hidden');
+            document.getElementById('player-finish-card').classList.add('hidden');
+            this.render();this.updateProgress();
+        },
+        render:function(){
+            const ex=this.playlist[this.exIndex];
+            document.getElementById('player-name').innerText=ex.name;
+            const targetEl=document.getElementById('player-target');targetEl.innerText=ex.target;
+            if(ex.isSport){targetEl.className='sport-badge';document.getElementById('player-desc').innerText=ex.desc;document.getElementById('player-desc').classList.remove('hidden');document.getElementById('player-main-btn').innerText='סיימתי! 🏁';}
+            else{targetEl.className='target-muscle';document.getElementById('player-desc').classList.add('hidden');this.resetBtn();}
+            document.getElementById('player-reps').innerText=ex.reps;
+            const sc=document.getElementById('player-sets-container');sc.innerHTML='';
+            for(let i=0;i<ex.sets;i++){const d=document.createElement('div');d.className='set-dot'+(i<this.setIndex?' done':i===this.setIndex?' active':'');d.innerText=i+1;sc.appendChild(d);}
+        },
+        updateProgress:function(){document.getElementById('player-progress-bar').style.width=(this.exIndex/this.playlist.length*100)+'%';document.getElementById('player-progress-text').innerText=(this.exIndex+1)+'/'+this.playlist.length;},
+        handleAction:function(){
+            if(this.isResting)return;
+            const ex=this.playlist[this.exIndex];this.setIndex++;
+            if(this.setIndex>=ex.sets){this.exIndex++;this.setIndex=0;if(this.exIndex>=this.playlist.length)return this.finish();this.render();this.updateProgress();}
+            else{this.startRest(ex.rest);this.render();}
+        },
+        startRest:function(secs){
+            this.isResting=true;const btn=document.getElementById('player-main-btn');
+            document.getElementById('player-skip-btn').style.display='inline-block';
+            btn.classList.add('timer-mode');let t=secs;btn.innerText='⏱️ '+t;
+            this.timer=setInterval(()=>{t--;btn.innerText='⏱️ '+t;if(t<=0)this.skipRest();},1000);
+        },
+        skipRest:function(){clearInterval(this.timer);this.isResting=false;this.resetBtn();},
+        resetBtn:function(){const btn=document.getElementById('player-main-btn');btn.classList.remove('timer-mode');btn.innerText='סיימתי סט! 🏋️';document.getElementById('player-skip-btn').style.display='none';},
+        finish:function(){document.getElementById('player-progress-bar').style.width='100%';document.getElementById('player-active-card').classList.add('hidden');document.getElementById('player-finish-card').classList.remove('hidden');}
+    };
+
+    window.app = app;
+    window.player = player;
+
+</script>
+</body>
+</html>
